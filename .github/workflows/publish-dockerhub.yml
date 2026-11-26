@@ -1,21 +1,10 @@
-## Builds the image for Intel/AMD and ARM, publishes it on Docker Hub,
-## and commits its sha- tag to docker-compose.yml.
-## Save this file as .github/workflows/publish-dockerhub.yml
-
 name: Publish image to Docker Hub
-
-## When the workflow runs
 on:
-  ## by hand: Actions tab > Publish image to Docker Hub > Run workflow
   workflow_dispatch:
 
-  ## on its own: when a push changes one of these files
   push:
-    ## only branch pushes, not tags: a release creates a tag, and GitHub
-    ## ignores the paths filter for tag pushes, so it would run every release
     branches:
       - '**'
-    ## building takes a while, so run only when the environment changes
     paths:
       - Dockerfile
       - pyproject.toml
@@ -27,15 +16,9 @@ on:
       - .github/workflows/publish-dockerhub.yml
 
 env:
-  ## Your image: your Docker Hub username / this GitHub repository's name.
-  ## To give it a different name on Docker Hub, replace the part after the /.
   IMAGE_NAME: ${{ secrets.DOCKER_USERNAME }}/${{ github.event.repository.name }}
-  ## Docker image names must be lowercase, so each job first saves IMAGE_NAME_LOWER.
-  ## Naming rules: https://docs.docker.com/docker-hub/repos/create/
 
 jobs:
-  ## Job 1: build the image on two computers at the same time,
-  ## one Intel/AMD and one ARM, and push one tag from each
   build:
     strategy:
       matrix:
@@ -53,8 +36,6 @@ jobs:
       - name: 2. Check out the repository
         uses: actions/checkout@v7
 
-      ## TODO: rename DOCKER_PASSWORD to DOCKERHUB_TOKEN (it holds a token):
-      ## https://github.com/UBC-DSCI/reproducible-and-trustworthy-workflows-for-data-science/issues/68
       - name: 3. Log in to Docker Hub
         uses: docker/login-action@v4
         with:
